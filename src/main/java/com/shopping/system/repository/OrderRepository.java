@@ -47,9 +47,9 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
            "GROUP BY oi.product ORDER BY totalQty DESC")
     List<Object[]> findTopSellingProducts();
 
-    @Query("SELECT COUNT(o) FROM Order o WHERE DATE(o.orderDate) = CURRENT_DATE AND o.status != com.shopping.system.entity.OrderStatus.CANCELLED")
-    long countTodaysOrders();
+    @Query("SELECT COUNT(o) FROM Order o WHERE o.orderDate >= :startOfDay AND o.orderDate < :endOfDay AND o.status != com.shopping.system.entity.OrderStatus.CANCELLED")
+    long countTodaysOrders(@Param("startOfDay") LocalDateTime startOfDay, @Param("endOfDay") LocalDateTime endOfDay);
 
-    @Query("SELECT COALESCE(SUM(o.totalAmount), 0) FROM Order o WHERE DATE(o.orderDate) = CURRENT_DATE AND o.status != com.shopping.system.entity.OrderStatus.CANCELLED")
-    BigDecimal findTodaysTotalSales();
+    @Query("SELECT COALESCE(SUM(o.totalAmount), 0) FROM Order o WHERE o.orderDate >= :startOfDay AND o.orderDate < :endOfDay AND o.status != com.shopping.system.entity.OrderStatus.CANCELLED")
+    BigDecimal findTodaysTotalSales(@Param("startOfDay") LocalDateTime startOfDay, @Param("endOfDay") LocalDateTime endOfDay);
 }
