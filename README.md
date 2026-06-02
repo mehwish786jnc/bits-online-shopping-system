@@ -16,7 +16,7 @@ A full-stack e-commerce web application built with Spring Boot, Spring Data JPA,
 
 ## Tech Stack
 
-- **Backend:** Java 17, Spring Boot 3.2.0, Spring Data JPA (Hibernate)
+- **Backend:** Java 21, Spring Boot 3.4.6, Spring Data JPA (Hibernate)
 - **Frontend:** Thymeleaf, Bootstrap 5, custom CSS + JS
 - **Database:** MySQL 8/9
 - **Security:** BCrypt password hashing via `spring-security-crypto`
@@ -51,7 +51,7 @@ A full-stack e-commerce web application built with Spring Boot, Spring Data JPA,
 ```
 
 The script will:
-1. Check for Java 17+
+1. Check for Java 21+
 2. Install Homebrew if missing (macOS)
 3. Install and start MySQL if missing
 4. Set up the root password (`Shopping@123`) on first run
