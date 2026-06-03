@@ -5,25 +5,26 @@
     <meta charset="UTF-8"/>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Register - e-Kiosk</title>
+    <title>Register — e-Kiosk</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css"/>
     <link rel="stylesheet" th:href="@{/css/main.css}"/>
 </head>
 <body class="auth-page">
+<div class="auth-orb auth-orb-1"></div>
+<div class="auth-orb auth-orb-2"></div>
+<div class="auth-orb auth-orb-3"></div>
 
-<div class="container">
-    <div class="row justify-content-center align-items-center min-vh-100 py-4">
-        <div class="col-md-6 col-lg-5">
-            <div class="text-center mb-4">
-                <div class="auth-brand mb-2"><i class="bi bi-shop-window"></i> e-Kiosk</div>
-                <p class="text-muted">Create your account and start shopping</p>
-            </div>
+<div class="auth-wrapper" style="max-width:500px;">
+    <div class="text-center mb-4">
+        <span class="auth-logo"><i class="bi bi-shop-window me-2"></i>e-Kiosk</span>
+        <p style="color:var(--text-faint);font-size:.9rem;margin-top:.4rem;">Join thousands of happy shoppers</p>
+    </div>
 
-            <div class="auth-card card">
-                <div class="card-header">
-                    <h4><i class="bi bi-person-plus me-2"></i>Create Account</h4>
-                </div>
+    <div class="auth-card">
+        <div class="card-header">
+            <h4><i class="bi bi-person-plus-fill me-2"></i>Create Account</h4>
+        </div>
                 <div class="card-body p-4">
 
                     <div th:if="${error}" class="alert alert-danger alert-dismissible fade show" role="alert">
@@ -84,13 +85,11 @@
                         </div>
                     </form>
                 </div>
-                <div class="card-footer text-center bg-transparent py-3">
-                    <small class="text-muted">Already have an account?
-                        <a th:href="@{/login}" class="fw-bold" style="color: var(--primary);">Login here</a>
+                <div class="card-footer">
+                    <small style="color:var(--text-faint);">Already have an account?
+                        <a th:href="@{/login}" style="color:var(--primary-light);font-weight:700;">Sign in</a>
                     </small>
                 </div>
-            </div>
-        </div>
     </div>
 </div>
 

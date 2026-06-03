@@ -74,6 +74,10 @@ public class OrderController {
         model.addAttribute("order", order);
         model.addAttribute("canCancel", orderService.canCancelOrder(order));
         model.addAttribute("currentUser", user);
+        if (user.getRole() != UserRole.ADMIN) {
+            model.addAttribute("orderDisplayNumber",
+                orderService.getOrderDisplayNumber(order.getUser().getId(), order.getId()));
+        }
         return "orders/details";
     }
 
@@ -94,6 +98,10 @@ public class OrderController {
 
         model.addAttribute("order", order);
         model.addAttribute("currentUser", user);
+        if (user.getRole() != UserRole.ADMIN) {
+            model.addAttribute("orderDisplayNumber",
+                orderService.getOrderDisplayNumber(order.getUser().getId(), order.getId()));
+        }
         return "orders/cancel-confirm";
     }
 

@@ -59,8 +59,15 @@ public class ProductService {
     }
 
     public List<Product> searchWithCategory(String keyword, Category category) {
-        if (keyword == null || keyword.isBlank()) {
+        boolean hasKeyword = keyword != null && !keyword.isBlank();
+        if (!hasKeyword && category == null) {
+            return productRepository.findAll();
+        }
+        if (!hasKeyword) {
             return productRepository.findByCategory(category);
+        }
+        if (category == null) {
+            return productRepository.findByNameContainingIgnoreCase(keyword);
         }
         return productRepository.findByNameContainingIgnoreCaseAndCategory(keyword, category);
     }

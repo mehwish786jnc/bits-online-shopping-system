@@ -7,6 +7,8 @@ import com.shopping.system.repository.ProductRepository;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -38,9 +40,11 @@ public class DashboardService {
         return userService.getTotalCustomers();
     }
 
-    // Today's revenue: SUM of non-cancelled orders placed today (uses CURRENT_DATE in JPQL)
+    // Today's revenue: SUM of non-cancelled orders placed today
     public BigDecimal getTodaySales() {
-        return orderRepository.findTodaysTotalSales();
+        LocalDateTime startOfDay = LocalDate.now().atStartOfDay();
+        LocalDateTime endOfDay = startOfDay.plusDays(1);
+        return orderRepository.findTodaysTotalSales(startOfDay, endOfDay);
     }
 
     // Products with quantityOnHand < 5 — triggers alert badge on admin dashboard

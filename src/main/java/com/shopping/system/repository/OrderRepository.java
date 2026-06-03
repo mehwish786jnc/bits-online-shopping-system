@@ -11,6 +11,7 @@ import org.springframework.stereotype.Repository;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface OrderRepository extends JpaRepository<Order, Long> {
@@ -37,6 +38,10 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     List<Order> findOrdersBetweenDates(@Param("startDate") LocalDateTime startDate,
                                        @Param("endDate") LocalDateTime endDate);
 
+    // Count orders placed by a user before the given order (by ID) — used for per-customer display numbering
+    @Query("SELECT COUNT(o) FROM Order o WHERE o.user.id = :userId AND o.id < :orderId")
+    long countPriorOrders(@Param("userId") Long userId, @Param("orderId") Long orderId);
+
     @Query("SELECT COALESCE(SUM(o.totalAmount), 0) FROM Order o WHERE o.orderDate BETWEEN :startDate AND :endDate AND o.status != com.shopping.system.entity.OrderStatus.CANCELLED")
     BigDecimal findTotalSalesBetweenDates(@Param("startDate") LocalDateTime startDate,
                                           @Param("endDate") LocalDateTime endDate);
@@ -46,9 +51,9 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
            "GROUP BY oi.product ORDER BY totalQty DESC")
     List<Object[]> findTopSellingProducts();
 
-    @Query("SELECT COUNT(o) FROM Order o WHERE DATE(o.orderDate) = CURRENT_DATE AND o.status != com.shopping.system.entity.OrderStatus.CANCELLED")
-    long countTodaysOrders();
+    @Query("SELECT COUNT(o) FROM Order o WHERE o.orderDate >= :startOfDay AND o.orderDate < :endOfDay AND o.status != com.shopping.system.entity.OrderStatus.CANCELLED")
+    long countTodaysOrders(@Param("startOfDay") LocalDateTime startOfDay, @Param("endOfDay") LocalDateTime endOfDay);
 
-    @Query("SELECT COALESCE(SUM(o.totalAmount), 0) FROM Order o WHERE DATE(o.orderDate) = CURRENT_DATE AND o.status != com.shopping.system.entity.OrderStatus.CANCELLED")
-    BigDecimal findTodaysTotalSales();
+    @Query("SELECT COALESCE(SUM(o.totalAmount), 0) FROM Order o WHERE o.orderDate >= :startOfDay AND o.orderDate < :endOfDay AND o.status != com.shopping.system.entity.OrderStatus.CANCELLED")
+    BigDecimal findTodaysTotalSales(@Param("startOfDay") LocalDateTime startOfDay, @Param("endOfDay") LocalDateTime endOfDay);
 }
