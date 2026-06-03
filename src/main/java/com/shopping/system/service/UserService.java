@@ -62,4 +62,8 @@ public class UserService {
                 .filter(u -> u.getRole() == com.shopping.system.entity.UserRole.CUSTOMER)
                 .count();
     }
+
+    public User save(User user) {
+        return userRepository.save(user);
+    }
 }

@@ -39,7 +39,7 @@ public class CustomerController {
         if (user == null) return "redirect:/login";
 
         // Cart count via CartRepository — use eager fetch to avoid LazyInitializationException (open-in-view=false)
-        long cartCount = cartRepository.findByUserIdWithItems(user.getId())
+        long cartCount = cartRepository.findByUserId(user.getId())
                 .map(cart -> (long) cart.getCartItems().size())
                 .orElse(0L);
         long orderCount = (long) orderRepository.findByUserId(user.getId()).size();
