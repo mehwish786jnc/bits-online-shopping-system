@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Manage Orders — e-Kiosk Admin</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css"/>
+    <link rel="stylesheet" href="/css/main.css"/>
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container page-content">
+
+    <!-- Header -->
+    <div class="page-hero stagger-item">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <h2 class="fw-bold mb-1" style="font-size:1.8rem;letter-spacing:-.03em;">
+                    <span class="gradient-text">Order</span> Management
+                </h2>
+                <p style="color:var(--text-faint);margin:0;font-size:.9rem;">Review and update order statuses</p>
+            </div>
+            <div style="color:var(--text-faint);font-size:.85rem;">
+                <i class="bi bi-receipt me-1"></i>
+                <strong style="color:var(--text);" th:text="${#lists.size(orders)}">0</strong> order(s) shown
+            </div>
+        </div>
+    </div>
+
+    <!-- Flash messages -->
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle-fill me-2"></i><span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i><span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Status filter tabs -->
+    <div class="d-flex flex-wrap gap-2 mb-4 stagger-item">
+        <a href="/admin/orders"
+           class="btn btn-sm"
+           th:classappend="${selectedStatus == null} ? ' btn-primary' : ' btn-outline-secondary'">
+            <i class="bi bi-grid me-1"></i>All
+        </a>
+        <a th:each="s : ${allStatuses}"
+           th:href="@{/admin/orders(status=${s.name()})}"
+           class="btn btn-sm"
+           th:classappend="${s.name() == selectedStatus} ? ' btn-primary' : ' btn-outline-secondary'"
+           th:text="${s.name()}"></a>
+    </div>
+
+    <!-- Empty state -->
+    <div th:if="${#lists.isEmpty(orders)}" class="empty-state stagger-item">
+        <i class="bi bi-inbox"></i>
+        <p class="mb-1">No orders found</p>
+        <p style="color:var(--text-faint);font-size:.85rem;" th:if="${selectedStatus != null}">
+            No orders with status <strong th:text="${selectedStatus}"></strong>.
+        </p>
+    </div>
+
+    <!-- Orders table -->
+    <div th:unless="${#lists.isEmpty(orders)}" class="card table-card stagger-item">
+        <div class="card-header"><i class="bi bi-clipboard-data me-2"></i>All Orders</div>
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead>
+                    <tr>
+                        <th>Order #</th>
+                        <th>Customer</th>
+                        <th>Date</th>
+                        <th>Items</th>
+                        <th class="text-end">Amount</th>
+                        <th class="text-center">Status</th>
+                        <th class="text-center" style="min-width:210px;">Update Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="stagger-item" th:each="order : ${orders}">
+                        <!-- Global order ID for admin -->
+                        <td class="fw-bold" style="color:var(--primary-light);" th:text="'#' + ${order.id}"></td>
+                        <td>
+                            <div class="fw-semibold" style="color:var(--text);" th:text="${order.user.username}"></div>
+                        </td>
+                        <td style="color:var(--text-faint);" th:text="${#temporals.format(order.orderDate, 'dd MMM yyyy')}"></td>
+                        <td style="color:var(--text-faint);" th:text="${#lists.size(order.orderItems)} + ' item(s)'"></td>
+                        <td class="text-end fw-bold" style="color:var(--primary-light);"
+                            th:text="'₹' + ${#numbers.formatDecimal(order.totalAmount, 1, 2)}"></td>
+                        <td class="text-center">
+                            <span th:class="${'badge status-' + order.status.name().toLowerCase()}"
+                                  th:text="${order.status}"></span>
+                        </td>
+                        <td class="text-center">
+                            <!-- Only allow forward progression + cancel; skip final states -->
+                            <div th:if="${order.status.name() != 'DELIVERED' and order.status.name() != 'CANCELLED'}">
+                                <form th:action="@{/admin/orders/{id}/status(id=${order.id})}" method="post"
+                                      class="d-flex gap-2 justify-content-center align-items-center">
+                                    <select name="status" class="form-select form-select-sm"
+                                            style="max-width:140px;background:var(--surface);color:var(--text);border-color:var(--border);">
+                                        <!-- Hide CANCELLED option once order is SHIPPED -->
+                                        <option th:each="s : ${allStatuses}"
+                                                th:if="${s.name() != 'CANCELLED' or (order.status.name() != 'SHIPPED' and order.status.name() != 'DELIVERED')}"
+                                                th:value="${s.name()}"
+                                                th:text="${s.name()}"
+                                                th:selected="${s == order.status}"></option>
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-primary">
+                                        <i class="bi bi-check2"></i>
+                                    </button>
+                                </form>
+                            </div>
+                            <span th:if="${order.status.name() == 'DELIVERED'}"
+                                  style="color:var(--text-faint);font-size:.82rem;">Completed</span>
+                            <span th:if="${order.status.name() == 'CANCELLED'}"
+                                  style="color:var(--text-faint);font-size:.82rem;">Cancelled</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

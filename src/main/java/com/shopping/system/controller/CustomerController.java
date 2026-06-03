@@ -38,8 +38,8 @@ public class CustomerController {
         User user = (User) session.getAttribute("loggedInUser");
         if (user == null) return "redirect:/login";
 
-        // Cart count via CartRepository — HeenuReet refactored CartItemRepository to use Cart-based lookup
-        long cartCount = cartRepository.findByUser(user)
+        // Cart count via CartRepository — use eager fetch to avoid LazyInitializationException (open-in-view=false)
+        long cartCount = cartRepository.findByUserIdWithItems(user.getId())
                 .map(cart -> (long) cart.getCartItems().size())
                 .orElse(0L);
         long orderCount = (long) orderRepository.findByUserId(user.getId()).size();

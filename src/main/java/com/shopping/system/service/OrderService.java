@@ -68,8 +68,10 @@ public class OrderService {
     public Order cancelOrder(Long orderId) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new IllegalArgumentException("Order not found: " + orderId));
-        if (order.getStatus() != OrderStatus.PENDING) {
-            throw new IllegalStateException("Only PENDING orders can be cancelled.");
+        if (order.getStatus() == OrderStatus.SHIPPED ||
+                order.getStatus() == OrderStatus.DELIVERED ||
+                order.getStatus() == OrderStatus.CANCELLED) {
+            throw new IllegalStateException("Orders that are shipped, delivered, or already cancelled cannot be cancelled.");
         }
 
         // Restore inventory
@@ -94,8 +96,15 @@ public class OrderService {
         return orderRepository.findByIdWithDetails(orderId);
     }
 
+    /** Returns the 1-based order number within this customer's own order history. */
+    public long getOrderDisplayNumber(Long userId, Long orderId) {
+        return orderRepository.countPriorOrders(userId, orderId) + 1;
+    }
+
+    /** An order can only be cancelled before it is shipped. */
     public boolean canCancelOrder(Order order) {
-        return order.getStatus() == OrderStatus.PENDING;
+        return order.getStatus() == OrderStatus.PENDING ||
+               order.getStatus() == OrderStatus.CONFIRMED;
     }
 
     public long getTotalOrders() {
@@ -104,5 +113,21 @@ public class OrderService {
 
     public List<Order> getAllOrders() {
         return orderRepository.findAllOrdersWithItems();
+    }
+
+    @SuppressWarnings("null")
+    @Transactional
+    public Order updateOrderStatus(Long orderId, OrderStatus newStatus) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new IllegalArgumentException("Order not found: " + orderId));
+        // Once shipped or delivered the order can no longer be cancelled
+        if (newStatus == OrderStatus.CANCELLED &&
+                (order.getStatus() == OrderStatus.SHIPPED ||
+                 order.getStatus() == OrderStatus.DELIVERED)) {
+            throw new IllegalStateException(
+                "Cannot cancel an order that has already been " + order.getStatus().name().toLowerCase() + ".");
+        }
+        order.setStatus(newStatus);
+        return orderRepository.save(order);
     }
 }

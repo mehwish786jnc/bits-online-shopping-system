@@ -26,9 +26,15 @@ public class AdminProductController {
     }
 
     @GetMapping
-    public String listProducts(Model model, HttpSession session) {
+    public String listProducts(@RequestParam(required = false) String search,
+                               @RequestParam(required = false) String category,
+                               Model model, HttpSession session) {
         if (!isAdmin(session)) return "redirect:/customer/dashboard";
-        model.addAttribute("products", productService.getAllProducts());
+        Category cat = (category != null && !category.isBlank()) ? Category.valueOf(category) : null;
+        model.addAttribute("products", productService.searchWithCategory(search, cat));
+        model.addAttribute("search", search);
+        model.addAttribute("selectedCategory", category);
+        model.addAttribute("categories", Category.values());
         model.addAttribute("currentUser", session.getAttribute("loggedInUser"));
         return "admin/products/list";
     }

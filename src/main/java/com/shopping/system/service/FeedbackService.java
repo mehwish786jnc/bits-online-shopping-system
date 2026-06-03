@@ -40,7 +40,7 @@ public class FeedbackService {
     }
 
     public List<Feedback> getAllFeedback() {
-        return feedbackRepository.findAllByOrderByFeedbackDateDesc();
+        return feedbackRepository.findAllWithAssociations();
     }
 
     public List<Feedback> getFeedbackByProduct(Long productId) {

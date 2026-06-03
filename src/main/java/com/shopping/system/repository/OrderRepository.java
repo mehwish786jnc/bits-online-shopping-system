@@ -38,6 +38,10 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
     List<Order> findOrdersBetweenDates(@Param("startDate") LocalDateTime startDate,
                                        @Param("endDate") LocalDateTime endDate);
 
+    // Count orders placed by a user before the given order (by ID) — used for per-customer display numbering
+    @Query("SELECT COUNT(o) FROM Order o WHERE o.user.id = :userId AND o.id < :orderId")
+    long countPriorOrders(@Param("userId") Long userId, @Param("orderId") Long orderId);
+
     @Query("SELECT COALESCE(SUM(o.totalAmount), 0) FROM Order o WHERE o.orderDate BETWEEN :startDate AND :endDate AND o.status != com.shopping.system.entity.OrderStatus.CANCELLED")
     BigDecimal findTotalSalesBetweenDates(@Param("startDate") LocalDateTime startDate,
                                           @Param("endDate") LocalDateTime endDate);

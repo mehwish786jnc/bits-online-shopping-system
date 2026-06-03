@@ -11,23 +11,9 @@
 </head>
 <body>
 
-<!-- Navbar -->
-<nav class="navbar navbar-expand-lg navbar-dark px-4">
-    <a class="navbar-brand" href="/admin/dashboard">
-        <i class="bi bi-shop-window me-1"></i> e-Kiosk Admin
-    </a>
-    <div class="d-flex gap-1 align-items-center ms-auto">
-        <a href="/admin/products" class="nav-link"><i class="bi bi-box-seam me-1"></i>Products</a>
-        <a href="/admin/reports"  class="nav-link"><i class="bi bi-bar-chart-line me-1"></i>Reports</a>
-        <a href="/admin/feedback" class="nav-link"><i class="bi bi-chat-square-dots me-1"></i>Feedback</a>
-        <span class="text-white-50 ms-2 small" th:text="${loggedInUser?.username}"></span>
-        <a href="/logout" class="btn btn-sm btn-outline-light ms-2">
-            <i class="bi bi-box-arrow-right me-1"></i>Logout
-        </a>
-    </div>
-</nav>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
 
-<div class="container py-4">
+<div class="container page-content">
 
     <!-- Page header -->
     <div class="mb-4">
@@ -85,32 +71,59 @@
     </div>
 
     <!-- Quick links -->
-    <h5 class="fw-bold mb-3 text-muted small text-uppercase ls-wide">Quick Actions</h5>
+    <h5 class="fw-bold mb-3 text-muted small text-uppercase ls-wide">Quick Navigation</h5>
     <div class="row g-3 mb-4">
-        <div class="col-md-4 stagger-item">
-            <a href="/admin/products" class="tile-card card h-100">
+        <div class="col-6 col-md-4 col-lg-2 stagger-item">
+            <a href="/admin/dashboard" class="tile-card card h-100 text-decoration-none">
                 <div class="card-body text-center py-4">
-                    <span class="tile-icon">📦</span>
-                    <div class="fw-bold mt-3 fs-6">Manage Products</div>
-                    <div class="text-muted small mt-1">Add, edit, remove listings</div>
+                    <i class="bi bi-speedometer2" style="font-size:2rem;color:var(--primary-light);"></i>
+                    <div class="fw-bold mt-3 fs-6">Dashboard</div>
+                    <div class="text-muted small mt-1">Overview</div>
                 </div>
             </a>
         </div>
-        <div class="col-md-4 stagger-item">
-            <a href="/admin/reports" class="tile-card card h-100">
+        <div class="col-6 col-md-4 col-lg-2 stagger-item">
+            <a href="/admin/products" class="tile-card card h-100 text-decoration-none">
                 <div class="card-body text-center py-4">
-                    <span class="tile-icon">📊</span>
+                    <i class="bi bi-box-seam" style="font-size:2rem;color:#22d3ee;"></i>
+                    <div class="fw-bold mt-3 fs-6">Products</div>
+                    <div class="text-muted small mt-1">Manage listings</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2 stagger-item">
+            <a href="/admin/orders" class="tile-card card h-100 text-decoration-none">
+                <div class="card-body text-center py-4">
+                    <i class="bi bi-clipboard-data" style="font-size:2rem;color:#34d399;"></i>
+                    <div class="fw-bold mt-3 fs-6">Orders</div>
+                    <div class="text-muted small mt-1">Approve &amp; track</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2 stagger-item">
+            <a href="/admin/reports/sales" class="tile-card card h-100 text-decoration-none">
+                <div class="card-body text-center py-4">
+                    <i class="bi bi-graph-up-arrow" style="font-size:2rem;color:#fbbf24;"></i>
+                    <div class="fw-bold mt-3 fs-6">Sales</div>
+                    <div class="text-muted small mt-1">Revenue trends</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-4 col-lg-2 stagger-item">
+            <a href="/admin/reports" class="tile-card card h-100 text-decoration-none">
+                <div class="card-body text-center py-4">
+                    <i class="bi bi-bar-chart-line" style="font-size:2rem;color:#f472b6;"></i>
                     <div class="fw-bold mt-3 fs-6">Reports</div>
-                    <div class="text-muted small mt-1">Sales, inventory, customers</div>
+                    <div class="text-muted small mt-1">Inventory &amp; customers</div>
                 </div>
             </a>
         </div>
-        <div class="col-md-4 stagger-item">
-            <a href="/admin/feedback" class="tile-card card h-100">
+        <div class="col-6 col-md-4 col-lg-2 stagger-item">
+            <a href="/admin/feedback" class="tile-card card h-100 text-decoration-none">
                 <div class="card-body text-center py-4">
-                    <span class="tile-icon">💬</span>
+                    <i class="bi bi-chat-square-dots" style="font-size:2rem;color:#a78bfa;"></i>
                     <div class="fw-bold mt-3 fs-6">Feedback</div>
-                    <div class="text-muted small mt-1">Customer reviews &amp; ratings</div>
+                    <div class="text-muted small mt-1">Reviews &amp; ratings</div>
                 </div>
             </a>
         </div>
